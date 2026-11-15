@@ -84,13 +84,24 @@ static uint8_t Speed_Encode(double value) {
 	return (uint8_t)rounded;
 }
 
+static uint16_t Speed_Encode_Count(int value) {
+	if (value <= 0) return 0;
+	if (value > 65535) return 65535;
+	return (uint16_t)value;
+}
+
+/* Payload: [vehicles u16 BE, speeding u16 BE, maximum u8, average u8, minimum u8]. */
 size_t Speed_Build_Payload(uint8_t* buffer, size_t capacity, int unit_mph) {
 	if (!buffer || capacity < SPEED_PAYLOAD_SIZE) return 0;
 	SpeedSummary summary = Speed_Get_Summary();
-	buffer[0] = Speed_Encode((double)summary.vehicles);
-	buffer[1] = Speed_Encode((double)summary.speeding);
-	buffer[2] = Speed_Encode(Speed_Convert(summary.maximum, unit_mph));
-	buffer[3] = Speed_Encode(Speed_Convert(summary.average, unit_mph));
-	buffer[4] = Speed_Encode(Speed_Convert(summary.minimum, unit_mph));
+	uint16_t vehicles = Speed_Encode_Count(summary.vehicles);
+	uint16_t speeding = Speed_Encode_Count(summary.speeding);
+	buffer[0] = (uint8_t)(vehicles >> 8);
+	buffer[1] = (uint8_t)vehicles;
+	buffer[2] = (uint8_t)(speeding >> 8);
+	buffer[3] = (uint8_t)speeding;
+	buffer[4] = Speed_Encode(Speed_Convert(summary.maximum, unit_mph));
+	buffer[5] = Speed_Encode(Speed_Convert(summary.average, unit_mph));
+	buffer[6] = Speed_Encode(Speed_Convert(summary.minimum, unit_mph));
 	return SPEED_PAYLOAD_SIZE;
 }

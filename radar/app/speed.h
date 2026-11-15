@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define SPEED_PAYLOAD_SIZE 5
+#define SPEED_PAYLOAD_SIZE 7
 #define SPEED_MIN_QUALIFYING_KMH 10.0
 #define SPEED_MIN_DISPLACEMENT 250.0
 

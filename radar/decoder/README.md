@@ -30,7 +30,7 @@ var networkServerResult = decodeUplink({ fPort: port, bytes: byteArray });
 | `1` | Counting | One big-endian `uint16` for every enabled scene/class field embedded in `CountingFields` |
 | `2` | Occupancy | One byte: selected-label interval maximum |
 | `3` | Detection Alert | One byte: `0` when inactive, otherwise the active interval maximum |
-| `4` | Speed | Five bytes: vehicles, speeding, maximum, average, minimum |
+| `4` | Speed | Seven bytes: vehicles (`uint16` BE), speeding (`uint16` BE), maximum, average, minimum (`uint8`) |
 | `121` | Camera information | ASCII CSV: model, serial, firmware, uptime, CPU load, app version |
 | `122` | Bridge information | ASCII CSV: hardware, firmware, power source, temperature, restarts, DevAddr |
 
@@ -96,7 +96,7 @@ Decode(3, "03");
 Decode a Speed summary generated in a configuration using `km/h` and a limit of `50`:
 
 ```javascript
-Decode(4, "0C03543E1C");
+Decode(4, "000C0003543E1C");
 ```
 
 ```json

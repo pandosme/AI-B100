@@ -133,7 +133,7 @@ Current package outputs:
 | App | ARTPEC-8/9 | ARTPEC-7 |
 | --- | --- | --- |
 | AOA | `AI-B100_AOA_2_0_0_aarch64.eap` | `AI-B100_AOA_2_0_0_armv7hf.eap` |
-| Radar | `AI-B100_Radar_2_0_0_aarch64.eap` | `AI-B100_Radar_2_0_0_armv7hf.eap` |
+| Radar | `AI-B100_Radar_2_1_0_aarch64.eap` | `AI-B100_Radar_2_1_0_armv7hf.eap` |
 | DetectX | `AI-B100_DetectX_2_0_0_aarch64.eap` | Not supported |
 
 Use `aarch64` for ARTPEC-8 and ARTPEC-9 cameras. Use `armv7hf` for ARTPEC-7 cameras.

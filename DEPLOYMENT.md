@@ -99,8 +99,8 @@ The bridge web account is separate because its username is fixed to `admin`. Dif
 2. Install the ACAP variant that matches the device and use case:
    - `aoa/AI-B100_AOA_2_0_0_aarch64.eap` for AOA on ARTPEC-8 and ARTPEC-9 cameras
    - `aoa/AI-B100_AOA_2_0_0_armv7hf.eap` for AOA on ARTPEC-7 cameras
-   - `radar/AI-B100_Radar_2_0_0_aarch64.eap` for Radar on ARTPEC-8 and ARTPEC-9 cameras
-   - `radar/AI-B100_Radar_2_0_0_armv7hf.eap` for Radar on ARTPEC-7 cameras
+   - `radar/AI-B100_Radar_2_1_0_aarch64.eap` for Radar on ARTPEC-8 and ARTPEC-9 cameras
+   - `radar/AI-B100_Radar_2_1_0_armv7hf.eap` for Radar on ARTPEC-7 cameras
    - `detectx/AI-B100_DetectX_2_0_0_aarch64.eap` for DetectX on ARTPEC-8 and ARTPEC-9 cameras
 3. For AOA deployments, start **AXIS Object Analytics**. For Radar deployments, verify that radar analytics are available on the camera.
 4. Go to **System → Accounts → Add Account**. The AI-B100 needs credentials to make HTTP callbacks to the camera.

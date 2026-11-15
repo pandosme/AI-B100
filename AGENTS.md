@@ -295,8 +295,8 @@ Friendly name: **AI-B100 Radar**
 
 Package outputs:
 
-- `AI-B100_Radar_2_0_0_aarch64.eap`
-- `AI-B100_Radar_2_0_0_armv7hf.eap`
+- `AI-B100_Radar_2_1_0_aarch64.eap`
+- `AI-B100_Radar_2_1_0_armv7hf.eap`
 
 ### Radar Use Cases
 
@@ -327,8 +327,9 @@ Detection Alert:
 Speed:
 
 - Active use case on fixed uplink port `4`.
-- Publishes a five-byte summary of vehicle speeds since the previous Speed uplink:
-  `[vehicles, speeding, maximum, average, minimum]`, all `uint8`.
+- Publishes a seven-byte summary of vehicle speeds since the previous Speed uplink:
+  `[vehicles, speeding, maximum, average, minimum]`. Vehicles and speeding are big-endian `uint16`
+  saturating at 65535; maximum, average, and minimum are `uint8` saturating at 255.
 - Speeds are whole numbers in the configured output unit, `kmh` or `mph`. The radar driver already
   converts velocity to km/h, so the module keeps km/h internally and converts at encode time.
 - A vehicle is measured only when its track is lost, using the maximum speed it reached inside the
@@ -336,7 +337,7 @@ Speed:
 - Humans are ignored. Tracks are discarded when they had no measuring point in the area of interest,
   when the in-area maximum was below 10 km/h, or when the straight-line birth-to-loss displacement
   was under 250 units of the 0-1000 space.
-- An interval with no qualifying vehicles still publishes five zero bytes.
+- An interval with no qualifying vehicles still publishes seven zero bytes.
 - The area of interest is a polygon of at most 8 points in the UI.
 
 ### Radar UI Pages
@@ -378,7 +379,7 @@ The Radar config body is 8 bytes: `version`, `fieldMask` as uint16 BE, `detectio
 | `2` | Occupancy Interval Maximum | 1 byte: `[selected_label_interval_max]` |
 | `3` | Detection Alert inactive | 1 byte: `[0x00]` |
 | `3` | Detection Alert active | 1 byte: `[selected_label_active_max]` |
-| `4` | Speed | 5 bytes: `[vehicles, speeding, maximum, average, minimum]` |
+| `4` | Speed | 7 bytes: `[vehicles u16 BE, speeding u16 BE, maximum, average, minimum]` |
 
 The reference decoders in `radar/decoder/` and the generated `/translator` output must match this contract. Do not re-add `Occupancy Area Balance` or a two-byte port 2 decoder branch while the use case is hidden.
 

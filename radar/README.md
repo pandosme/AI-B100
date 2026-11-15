@@ -106,11 +106,11 @@ When inactive, Detection Alert publishes payload `0x00` on the inactive heartbea
 
 ### Speed
 
-Speed uses fixed uplink port `4` and publishes a five-byte vehicle speed summary covering the period since the previous Speed uplink, at a publish frequency of 1 to 60 minutes.
+Speed uses fixed uplink port `4` and publishes a seven-byte vehicle speed summary covering the period since the previous Speed uplink, at a publish frequency of 1 to 60 minutes.
 
 A vehicle is measured only when its track is lost, and its contribution is the maximum speed it reached inside the area of interest. Humans are ignored. A track is also discarded when it produced no measuring point inside the area of interest, when its maximum speed stayed below 10 km/h, or when its straight-line displacement from birth to loss was under 250 units of the 0-1000 coordinate space.
 
-Maximum, average, and minimum are all taken over those per-vehicle maximum speeds, so the average is the average maximum speed. Values are rounded whole numbers in the configured output unit, km/h or mph. A vehicle counts as speeding when its maximum speed exceeds the configured limit. An interval with no qualifying vehicles still publishes, as five zero bytes.
+Maximum, average, and minimum are all taken over those per-vehicle maximum speeds, so the average is the average maximum speed. Values are rounded whole numbers in the configured output unit, km/h or mph. A vehicle counts as speeding when its maximum speed exceeds the configured limit. Vehicle and speeding counts are big-endian unsigned 16-bit values that saturate at 65535; speeds are unsigned 8-bit and saturate at 255. An interval with no qualifying vehicles still publishes, as seven zero bytes.
 
 ## Radar Filtering
 
@@ -118,7 +118,7 @@ The Radar page shows the live stream and reads/sets the camera Radar Detection S
 
 ## LoRaWAN Uplink Payload
 
-Each use case has a fixed LoRaWAN port, so compact payloads do not include a mode byte. Counting publishes on port `1`, Occupancy on port `2`, Detection Alert on port `3`, and Speed on port `4`. Occupancy, Alert, and all Speed values are unsigned 8-bit. Counting values are cumulative unsigned 16-bit big-endian values and wrap modulo 65536 on the wire while full totals remain persisted.
+Each use case has a fixed LoRaWAN port, so compact payloads do not include a mode byte. Counting publishes on port `1`, Occupancy on port `2`, Detection Alert on port `3`, and Speed on port `4`. Occupancy, Alert, and the Speed maximum/average/minimum values are unsigned 8-bit; Speed vehicle and speeding counts are unsigned 16-bit big-endian. Counting values are cumulative unsigned 16-bit big-endian values and wrap modulo 65536 on the wire while full totals remain persisted.
 
 | Port | Use case | Payload |
 |------|----------|---------|
@@ -126,7 +126,7 @@ Each use case has a fixed LoRaWAN port, so compact payloads do not include a mod
 | `2` | Occupancy Interval Maximum | 1 byte: `[selected_label_interval_max]` |
 | `3` | Detection Alert inactive | 1 byte: `[0x00]` |
 | `3` | Detection Alert active | 1 byte: `[selected_label_active_max]` |
-| `4` | Speed | 5 bytes: `[vehicles, speeding, maximum, average, minimum]`, speeds in the configured unit |
+| `4` | Speed | 7 bytes: `[vehicles uint16 BE, speeding uint16 BE, maximum, average, minimum]`, speeds in the configured unit |
 
 Open the Data Decoder from **Publish** or **About**, and open the unified OTA Encoder and OTA Decoder from **LoRA Downlink**. See [decoder/README.md](decoder/README.md) for the complete JavaScript API, payload structures, JSON examples, and Node-RED integration patterns.
 
@@ -283,8 +283,8 @@ cd radar
 
 Output:
 
-- `AI-B100_Radar_2_0_0_aarch64.eap`
-- `AI-B100_Radar_2_0_0_armv7hf.eap`
+- `AI-B100_Radar_2_1_0_aarch64.eap`
+- `AI-B100_Radar_2_1_0_armv7hf.eap`
 
 Use `aarch64` for ARTPEC-8 and ARTPEC-9 cameras. Use `armv7hf` for ARTPEC-7 cameras.
 
@@ -293,10 +293,25 @@ Use `aarch64` for ARTPEC-8 and ARTPEC-9 cameras. Use `armv7hf` for ARTPEC-7 came
 Upload the correct `.eap` file through the Axis camera Apps page, or use the helper script:
 
 ```bash
-./install.sh <camera-host> AI-B100_Radar_2_0_0_aarch64.eap
+./install.sh <camera-host> AI-B100_Radar_2_1_0_aarch64.eap
 ```
 
 If an older `radaroccupancy` package is still installed, remove it before using this package. Both the Radar and AOA variants now use `appName: "aib100"`; this is intentional so settings and callback paths are reused.
+
+## History
+
+### 2.1.0 - Speed Counts Widened to 16 Bits
+
+- **Breaking payload change:** the Speed uplink on port `4` grows from 5 to 7 bytes. Vehicle and speeding counts are now big-endian `uint16` values that saturate at 65535 instead of 255. Maximum, average, and minimum speeds remain `uint8`.
+- Updated the generated `/translator` decoder, the Speed status JSON, and the decoder documentation to the 7-byte layout.
+- Network server decoders installed for 2.0.0 must be replaced with the 2.1.0 decoder.
+
+### 2.0.0 - Authenticated Bridge API and Speed
+
+- Added HTTP Digest authentication for AI-B100 firmware 2.0.0 and later, with the bridge API on port `81`.
+- Added the Speed use case on port `4` with OTA configuration.
+- Added persistent directional Counting and OTA configuration (Counting remains hidden in the UI).
+- Unified the JavaScript `Encode`/`Decode` API and auto-saved Publish settings.
 
 ## License
 

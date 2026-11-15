@@ -2448,11 +2448,11 @@ Radar_Status_JSON(void) {
 	cJSON_AddItemToObject(speed, "current", speed_current);
 	if (g_speed_has_last_payload) {
 		cJSON* speed_last = cJSON_CreateObject();
-		cJSON_AddNumberToObject(speed_last, "vehicles", g_speed_last_payload[0]);
-		cJSON_AddNumberToObject(speed_last, "speeding", g_speed_last_payload[1]);
-		cJSON_AddNumberToObject(speed_last, "maximum", g_speed_last_payload[2]);
-		cJSON_AddNumberToObject(speed_last, "average", g_speed_last_payload[3]);
-		cJSON_AddNumberToObject(speed_last, "minimum", g_speed_last_payload[4]);
+		cJSON_AddNumberToObject(speed_last, "vehicles", (g_speed_last_payload[0] << 8) | g_speed_last_payload[1]);
+		cJSON_AddNumberToObject(speed_last, "speeding", (g_speed_last_payload[2] << 8) | g_speed_last_payload[3]);
+		cJSON_AddNumberToObject(speed_last, "maximum", g_speed_last_payload[4]);
+		cJSON_AddNumberToObject(speed_last, "average", g_speed_last_payload[5]);
+		cJSON_AddNumberToObject(speed_last, "minimum", g_speed_last_payload[6]);
 		cJSON_AddStringToObject(speed_last, "unit", speed_unit);
 		cJSON_AddNumberToObject(speed_last, "publishTime", (double)g_speed_last_publish_time);
 		cJSON_AddItemToObject(speed, "last", speed_last);
@@ -4551,10 +4551,11 @@ HTTP_Endpoint_translator(const ACAP_HTTP_Response response, const ACAP_HTTP_Requ
 		" * - Port 2, Occupancy, 1 byte: maximum selected-label objects during the interval.\n"
 		" * - Port 3, Detection Alert, 1 byte: maximum selected-label objects while alert is active.\n"
 		" *   Value 0 on port 3 means inactive or heartbeat.\n"
-		" * - Port 4, Speed, 5 bytes: [vehicles, speeding, maximum, average, minimum].\n"
+		" * - Port 4, Speed, 7 bytes: [vehicles uint16 BE, speeding uint16 BE, maximum, average, minimum].\n"
+		" *   Vehicle and speeding counts saturate at 65535; speeds are uint8 and saturate at 255.\n"
 		" *   Speeds are whole %s, measured per vehicle as its maximum speed inside the area of interest.\n"
 		" *   A vehicle counts as speeding when that maximum exceeds the configured limit of %d %s.\n"
-		" *   All five counters cover the period since the previous Speed uplink; all zeros means no qualifying vehicles.\n"
+		" *   All values cover the period since the previous Speed uplink; all zeros means no qualifying vehicles.\n"
 		" * - Port 121, Camera Info, ASCII: model,serial,firmware,uptime,cpuLoad,appVersion.\n"
 		" * - Port 122, Bridge Info, ASCII: hardware,firmware,powerSource,temperature,restarts,devAddr.\n"
 		" *\n"
@@ -4562,7 +4563,7 @@ HTTP_Endpoint_translator(const ACAP_HTTP_Response response, const ACAP_HTTP_Requ
 		" * Framed OTA configuration messages on ports 130, 131, 132, and 133 are decoded by the dedicated OTA decoders.\n"
 		" *\n"
 		" * Usage\n"
-		" *   The payload must be an even-length hexadecimal string, for example '0D00251F15'.\n"
+		" *   The payload must be an even-length hexadecimal string, for example '000D0000251F15'.\n"
 		" *   Call Decode(port, hexPayload); Decode(hexPayload, port) is also accepted.\n"
 		" *   decodeUplink({ bytes: ..., fPort: ... }) is provided for LoRaWAN network servers.\n"
 		" *\n"
@@ -4628,10 +4629,10 @@ HTTP_Endpoint_translator(const ACAP_HTTP_Response response, const ACAP_HTTP_Requ
 		"    return result;\n"
 		"  }\n\n"
 		"  if (fPort === 4) {\n"
-		"    RequireLength(bytes, 5, 'Speed');\n"
+		"    RequireLength(bytes, 7, 'Speed');\n"
 		"    return { port: fPort, useCase: 'speed', unit: SpeedUnit, speedLimit: SpeedLimit,\n"
-		"      vehicles: Byte(bytes[0]), speeding: Byte(bytes[1]),\n"
-		"      maximumSpeed: Byte(bytes[2]), averageSpeed: Byte(bytes[3]), minimumSpeed: Byte(bytes[4]) };\n"
+		"      vehicles: (Byte(bytes[0]) << 8) | Byte(bytes[1]), speeding: (Byte(bytes[2]) << 8) | Byte(bytes[3]),\n"
+		"      maximumSpeed: Byte(bytes[4]), averageSpeed: Byte(bytes[5]), minimumSpeed: Byte(bytes[6]) };\n"
 		"  }\n\n"
 		"  if (fPort === 121) {\n"
 		"    var camera = Fields(bytes, ['model', 'serial', 'firmware', 'uptime', 'cpuLoad', 'appVersion']);\n"
